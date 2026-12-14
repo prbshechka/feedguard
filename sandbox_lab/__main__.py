@@ -49,22 +49,33 @@ def changed(rows, start, count, field, value):
 
 def execute(name, args, expected_exit, expected_codes):
     start = time.perf_counter()
-    result = subprocess.run([sys.executable, "-m", "feedguard", *map(str, args),
-                             "--format", "json", "--fail-on", "warning"],
-                            cwd=ROOT, capture_output=True, text=True, timeout=120)
+    try:
+        result = subprocess.run([sys.executable, "-m", "feedguard", *map(str, args),
+                                 "--format", "json", "--fail-on", "warning"],
+                                cwd=ROOT, capture_output=True, text=True, timeout=120)
+    except subprocess.TimeoutExpired:
+        return {"scenario": name, "passed": False, "expected_exit": expected_exit,
+                "actual_exit": None, "expected_findings": dict(expected_codes),
+                "actual_findings": {}, "elapsed_seconds": round(time.perf_counter() - start, 3),
+                "feed_error": "CLI timed out"}
     output = None
     if result.stdout:
         try:
             output = json.loads(result.stdout)
         except json.JSONDecodeError:
             pass
-    codes = Counter(f["code"] for f in output.get("findings", [])) if isinstance(output, dict) else Counter()
+    findings = output.get("findings") if isinstance(output, dict) else None
+    valid_output = isinstance(findings, list) and all(
+        isinstance(f, dict) and isinstance(f.get("code"), str) for f in findings
+    )
+    codes = Counter(f["code"] for f in findings) if valid_output else Counter()
     ok = (result.returncode == expected_exit and codes == Counter(expected_codes)
-          and (isinstance(output, dict) if expected_exit != 2 else bool(result.stderr)))
+          and (valid_output if expected_exit != 2 else bool(result.stderr) and not result.stdout.strip()))
     return {"scenario": name, "passed": ok, "expected_exit": expected_exit,
             "actual_exit": result.returncode, "expected_findings": dict(expected_codes),
             "actual_findings": dict(codes), "elapsed_seconds": round(time.perf_counter() - start, 3),
-            "feed_error": result.stderr.strip() if expected_exit == 2 else ""}
+            "feed_error": result.stderr.strip() if expected_exit == 2 else
+                          ("Missing or malformed findings in CLI JSON" if not valid_output else "")}
 
 def run(root, count):
     rows = catalog(count)

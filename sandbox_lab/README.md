@@ -35,7 +35,7 @@ catalog is not evidence of independent merchant adoption.
 
 Python 3.12.16, local Linux environment. Both 1,000-product and 10,000-product
 runs matched all 15 expected scenarios. A fresh virtual environment passed
-all 36 unit/integration tests. An offline wheel was built from source,
+all 38 unit/integration tests. An offline wheel was built from source,
 installed in that environment and the installed CLI successfully audited the
 clean example. GitHub-hosted Actions remains unresolved; these are local results.
 
