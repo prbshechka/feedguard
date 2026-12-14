@@ -95,6 +95,17 @@ Exit codes: **0** success; **1** findings at or above the selected severity; **2
 - This is a general data-quality and regression tool, **not an official Google Merchant Center validator**. It does not establish authenticity, platform eligibility, advertising policy compliance, or account approval. Missing identifiers may be legitimate, depending on the product.
 - It is an initial release. Atom, streaming parsing, policy-specific rule packs and richer reports are not implemented.
 
+## Offline sandbox
+
+Run the real CLI against a deterministic fictional store with 15 regression scenarios:
+
+```sh
+python -m sandbox_lab --items 1000
+python -m sandbox_lab --items 10000 --output-dir lab-output
+```
+
+See [the sandbox guide](sandbox_lab/README.md) for expected findings, verification results and limitations. No network access, real merchant data, credentials or production deployment is involved.
+
 ## Development
 
 ```sh

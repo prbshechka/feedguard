@@ -16,3 +16,4 @@ jobs:
       - run: python3 -m feedguard diff examples/before.xml examples/after.xml --fail-on never --format json
       - run: python3 -m feedguard audit examples/before.csv --domain example.com
       - run: python3 -m feedguard diff examples/before.xml examples/after.csv --fail-on never --format json
+      - run: python3 -m sandbox_lab --items 1000
