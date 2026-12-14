@@ -2,7 +2,7 @@
 
 **Catch product-feed regressions before they reach your shopping campaigns.**
 
-FeedGuard is a small, offline Python CLI for auditing RSS 2.0 product feeds and comparing two catalog snapshots. It helps shop owners, agencies and developers identify accidental changes when updating an export or migrating a store.
+FeedGuard is a small, offline Python CLI for auditing RSS 2.0 XML and CSV product feeds and comparing two catalog snapshots. It helps shop owners, agencies and developers identify accidental changes when updating an export or migrating a store.
 
 No API key, account, network connection or runtime dependencies. All examples in this repository are synthetic.
 
@@ -46,6 +46,15 @@ python -m feedguard diff old.xml new.xml --price-threshold 15 --removal-threshol
 
 The removal percentage is relative to the older snapshot. Price changes are measured relative to the previous positive price, in the same currency. Removal events at or above the threshold are errors; price and domain changes are warnings. Domain allowlists permit subdomains; image hosts are excluded from that allowlist to accommodate CDNs.
 
+### CSV and mixed-format snapshots
+
+```sh
+python -m feedguard audit examples/before.csv --domain example.com
+python -m feedguard diff examples/before.xml examples/after.csv --format json
+```
+
+CSV is selected by the .csv file extension. Use comma delimiters, UTF-8 (optional BOM), and field names such as id, title, link, price and availability as headers. Unknown columns are ignored, but duplicate headers and inconsistent row lengths are rejected. Compare an XML export with a CSV export if they use the same product IDs.
+
 ### CI integration
 
 Run an audit against a generated artifact before publishing it. Keep a previously approved feed to compare against:
@@ -59,10 +68,10 @@ Exit codes: **0** success; **1** findings at or above the selected severity; **2
 
 ### Scope and limitations
 
-- Supports local UTF-8 RSS 2.0 XML, including Google product namespace fields and unqualified fields. It rejects DTD/entity declarations and inputs over 50 MiB.
+- Supports local UTF-8 comma-delimited CSV (.csv) with an id column and product field headers, and RSS 2.0 XML, including Google product namespace fields and unqualified fields. It rejects DTD/entity declarations and inputs over 50 MiB.
 - It never fetches links, verifies inventory on landing pages, sends catalog data to third parties, or modifies feeds.
 - This is a general data-quality and regression tool, **not an official Google Merchant Center validator**. It does not establish authenticity, platform eligibility, advertising policy compliance, or account approval. Missing identifiers may be legitimate, depending on the product.
-- It is an initial release. Atom, CSV, streaming parsing, policy-specific rule packs and richer reports are not implemented.
+- It is an initial release. Atom, streaming parsing, policy-specific rule packs and richer reports are not implemented.
 
 ## Development
 
@@ -73,3 +82,16 @@ python -m unittest discover -s tests -v
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), [ROADMAP.md](ROADMAP.md), and [SECURITY.md](SECURITY.md).
 
 Licensed under [MIT](LICENSE).
+
+## Source releases
+
+Maintainers can publish source snapshots without building a wheel or installing
+runtime dependencies. The **Publish source releases** GitHub Actions workflow
+runs only on main, when the release manifest changes or via manual dispatch.
+It verifies each listed commit's package version and runs its tests directly
+from source. GitHub then provides source archives for each published tag.
+
+The release manifest lists exact commit SHAs for historical snapshots. A null
+target means the triggering commit; maintainers should replace it with the
+published commit SHA when preparing the next release. Existing tags are never
+moved. This workflow still requires an available GitHub-hosted runner.

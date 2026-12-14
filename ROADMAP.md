@@ -2,7 +2,7 @@
 
 The following are proposals, not shipped features or promised dates.
 
-- Atom and CSV input support with equivalent regression tests.
+- Atom input support with equivalent regression tests.
 - Streaming parsing and benchmark fixtures for large catalogs.
 - Configurable rule severity and per-field overrides.
 - SARIF and Markdown output for CI annotations.

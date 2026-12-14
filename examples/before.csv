@@ -1,0 +1,4 @@
+id,title,description,link,image_link,price,availability,brand,gtin,mpn,identifier_exists,mobile_link,ads_redirect,canonical_link,sale_price
+A,Glass bottle A,Example product,https://shop.example.com/products/A,https://cdn.example.com/A.jpg,10.00 USD,in_stock,,,,,,,,
+B,Glass bottle B,Example product,https://shop.example.com/products/B,https://cdn.example.com/B.jpg,15.00 USD,in_stock,,,,,,,,
+C,Glass bottle C,Example product,https://shop.example.com/products/C,https://cdn.example.com/C.jpg,30.00 USD,in_stock,,,,,,,,

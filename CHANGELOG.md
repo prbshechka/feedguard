@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Add local UTF-8 CSV auditing and mixed XML/CSV snapshot comparisons.
+- Reject duplicate or empty CSV headers and inconsistent row lengths.
+- Provide equivalent CSV examples and additional regression tests.
+
 ## 0.1.1
 
 - Reject malformed hostnames and control characters in product links.

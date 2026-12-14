@@ -1,0 +1,27 @@
+name: Publish source releases
+on:
+  push:
+    branches: [main]
+    paths: ['.github/releases.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: source-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify each source snapshot
+        run: python3 .github/source_release.py verify
+      - name: Publish verified snapshots
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/source_release.py publish

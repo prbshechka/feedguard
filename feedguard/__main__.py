@@ -16,10 +16,10 @@ def threshold(raw):
         raise argparse.ArgumentTypeError("expected finite nonnegative number")
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Offline RSS product-feed quality checks")
+    parser = argparse.ArgumentParser(description="Offline RSS XML and CSV product-feed quality checks")
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
-    check = commands.add_parser("audit", help="Check one XML file")
+    check = commands.add_parser("audit", help="Check one XML or CSV file")
     check.add_argument("feed")
     check.add_argument("--domain", action="append", default=[], help="Allowed landing-page domain (repeatable)")
     diff = commands.add_parser("diff", help="Compare two snapshots")
