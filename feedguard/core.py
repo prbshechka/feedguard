@@ -5,6 +5,7 @@ from dataclasses import dataclass, asdict
 from decimal import Decimal
 from pathlib import Path
 import re
+import ipaddress
 from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
@@ -64,11 +65,20 @@ def hostname(value: str) -> str | None:
     try:
         url = urlsplit(value)
         if (url.scheme not in {"http", "https"} or not url.hostname or url.username
-                or url.password or any(c.isspace() for c in value)):
+                or url.password or "\\" in value or any(c.isspace() or ord(c) < 32 for c in value)):
             return None
         _ = url.port
-        return url.hostname.lower().rstrip(".")
-    except ValueError:
+        host = url.hostname.lower().rstrip(".")
+        try:
+            return ipaddress.ip_address(host).compressed
+        except ValueError:
+            labels = host.encode("idna").decode("ascii").split(".")
+            if len(".".join(labels)) > 253 or any(
+                    not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label)
+                    for label in labels):
+                return None
+            return ".".join(labels)
+    except (ValueError, UnicodeError):
         return None
 
 def valid_gtin(value: str) -> bool:

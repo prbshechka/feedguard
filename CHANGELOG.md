@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- Reject malformed hostnames and control characters in product links.
+- Normalize IDNA and IP address hosts for reliable URL auditing.
+- Simplify CI to run directly from source using the runner's Python, without a build or install step.
+
 ## 0.1.0
 
 - Initial local RSS audit and snapshot diff commands.

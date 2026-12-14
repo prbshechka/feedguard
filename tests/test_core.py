@@ -47,6 +47,13 @@ class FeedTests(unittest.TestCase):
         for url in ("javascript:alert(1)", "https://u:p@example.com", "https://example.com:bad", "https://ex ample.com"):
             self.assertIsNone(hostname(url))
 
+    def test_malformed_host(self):
+        for url in ("https://evil%2eexample.com", "https://-bad.example", "https://bad..example", "https://example.com\\other", "https://exa\nmple.com"):
+            self.assertIsNone(hostname(url), url)
+
+    def test_international_host(self):
+        self.assertEqual(hostname("https://bücher.example"), "xn--bcher-kva.example")
+
     def test_gtin(self):
         self.assertTrue(valid_gtin("4006381333931"))
         self.assertFalse(valid_gtin("4006381333932"))
