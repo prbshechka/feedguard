@@ -17,6 +17,9 @@ def markdown_report(result):
     else:
         lines = ["# FeedGuard comparison", "", f"Products: {result['before_count']} → {result['after_count']}",
                  f"Added: {len(result['added'])} · Removed: {len(result['removed'])} · Changed: {len(result['changed'])}"]
+        if "stock" in result:
+            stock = result["stock"]
+            lines.append(f"Stock lost: {len(stock['lost_in_stock'])} ({stock['loss_percent']}%) · Restored: {len(stock['restored_in_stock'])}")
     findings = result["findings"]
     lines += ["", f"Findings: {len(findings)}", ""]
     if findings:

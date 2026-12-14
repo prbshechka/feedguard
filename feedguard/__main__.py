@@ -28,6 +28,8 @@ def main(argv=None):
     diff.add_argument("after")
     diff.add_argument("--price-threshold", type=threshold, default=Decimal("20"))
     diff.add_argument("--removal-threshold", type=threshold, default=Decimal("10"))
+    diff.add_argument("--stock-threshold", type=threshold, default=Decimal("25"),
+                      help="Warn if previously in-stock products lose in-stock status (percent)")
     for command in (check, diff):
         command.add_argument("--format", choices=["text", "json", "markdown", "csv"], default="text")
         command.add_argument("--fail-on", choices=["error", "warning", "never"], default="error")
@@ -38,7 +40,7 @@ def main(argv=None):
             result = {"item_count": len(rows), "findings": [asdict(f) for f in audit(rows, args.domain)]}
         else:
             result = compare(read_feed(args.before), read_feed(args.after),
-                             args.price_threshold, args.removal_threshold)
+                             args.price_threshold, args.removal_threshold, args.stock_threshold)
     except FeedError as exc:
         print(f"feedguard: {exc}", file=sys.stderr)
         return 2
@@ -54,6 +56,8 @@ def main(argv=None):
         else:
             print(f"Products: {result['before_count']} -> {result['after_count']}")
             print(f"Added: {len(result['added'])} | Removed: {len(result['removed'])} | Changed: {len(result['changed'])}")
+            stock = result["stock"]
+            print(f"Stock lost: {len(stock['lost_in_stock'])} ({stock['loss_percent']}%) | Restored: {len(stock['restored_in_stock'])}")
         findings = result["findings"]
         for f in findings:
             print(f"{f['severity'].upper():7} {f['code']:22} {f['item']}: {f['message']}")

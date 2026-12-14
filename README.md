@@ -55,6 +55,19 @@ python -m feedguard diff examples/before.xml examples/after.csv --format json
 
 CSV is selected by the .csv file extension. Use comma delimiters, UTF-8 (optional BOM), and field names such as id, title, link, price and availability as headers. Unknown columns are ignored, but duplicate headers and inconsistent row lengths are rejected. Compare an XML export with a CSV export if they use the same product IDs.
 
+### Availability monitoring
+
+```sh
+python -m feedguard diff approved.xml generated.xml --stock-threshold 15 --format json
+```
+
+The diff reports products that lost or regained in-stock status and counts
+valid availability transitions. The stock-loss percentage is calculated among
+previously in-stock product IDs present in both snapshots with valid
+availability in both. Removed IDs are tracked separately; missing or invalid
+availability is excluded from this percentage (run an audit to detect it).
+The default stock-loss warning threshold is 25%.
+
 ### Share audit results
 
 ```sh

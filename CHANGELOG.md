@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- Track known availability changes and list products losing or regaining in-stock status.
+- Add configurable stock-loss warnings and clear denominators in JSON reports.
+- Show stock-loss and recovery counts in text and Markdown reports.
+
 ## 0.3.0
 
 - Add readable Markdown audit and comparison reports.

@@ -166,7 +166,8 @@ def audit(items: list[dict[str, str]], domains: list[str] | None = None) -> list
 
 def compare(before: list[dict[str, str]], after: list[dict[str, str]],
             price_threshold: Decimal = Decimal("20"),
-            removal_threshold: Decimal = Decimal("10")) -> dict:
+            removal_threshold: Decimal = Decimal("10"),
+            stock_threshold: Decimal = Decimal("25")) -> dict:
     """Compare unique, nonempty product IDs. Reject ambiguous snapshots."""
     def index(rows):
         ids = [row.get("id", "") for row in rows]
@@ -176,12 +177,25 @@ def compare(before: list[dict[str, str]], after: list[dict[str, str]],
     old, new = index(before), index(after)
     added, removed = sorted(new.keys() - old.keys()), sorted(old.keys() - new.keys())
     changes, findings = [], []
+    transitions = Counter()
+    lost_stock, restored_stock = [], []
+    eligible_in_stock = 0
     removed_pct = Decimal(len(removed)) * 100 / len(old) if old else Decimal(0)
     if removed and removed_pct >= removal_threshold:
         findings.append(Finding("error", "MASS_REMOVAL", "-",
                                 f"{len(removed)} products removed ({removed_pct:.2f}%)"))
     for item in sorted(old.keys() & new.keys()):
         a, b = old[item], new[item]
+        av_before, av_after = a.get("availability", ""), b.get("availability", "")
+        if av_before in AVAILABILITY and av_after in AVAILABILITY:
+            if av_before == "in_stock":
+                eligible_in_stock += 1
+            if av_before != av_after:
+                transitions[(av_before, av_after)] += 1
+                if av_before == "in_stock":
+                    lost_stock.append(item)
+                elif av_after == "in_stock":
+                    restored_stock.append(item)
         fields = {f: {"before": a.get(f, ""), "after": b.get(f, "")}
                   for f in FIELDS if a.get(f, "") != b.get(f, "")}
         if not fields:
@@ -197,6 +211,15 @@ def compare(before: list[dict[str, str]], after: list[dict[str, str]],
         for f in ("link", "mobile_link", "ads_redirect", "canonical_link"):
             if a.get(f) and b.get(f) and hostname(a[f]) != hostname(b[f]):
                 findings.append(Finding("warning", "DOMAIN_CHANGED", item, f"{f} host changed"))
-    return {"before_count": len(old), "after_count": len(new), "added": added,
+    stock_pct = Decimal(len(lost_stock)) * 100 / eligible_in_stock if eligible_in_stock else Decimal(0)
+    if lost_stock and stock_pct >= stock_threshold:
+        findings.append(Finding("warning", "STOCK_DROP", "-",
+                                f"{len(lost_stock)} previously in-stock products no longer in stock ({stock_pct:.2f}%)"))
+    return {"stock": {"eligible_before_in_stock": eligible_in_stock,
+                       "lost_in_stock": lost_stock, "restored_in_stock": restored_stock,
+                       "loss_percent": float(round(stock_pct, 2)),
+                       "transitions": [{"before": a, "after": b, "count": n}
+                                       for (a, b), n in sorted(transitions.items())]},
+            "before_count": len(old), "after_count": len(new), "added": added,
             "removed": removed, "changed": changes,
             "findings": [asdict(f) for f in findings]}

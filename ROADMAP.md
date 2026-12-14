@@ -6,7 +6,7 @@ The following are proposals, not shipped features or promised dates.
 - Streaming parsing and benchmark fixtures for large catalogs.
 - Configurable rule severity and per-field overrides.
 - SARIF output for CI annotations.
-- Snapshot reports with availability-transition summaries and category-level removals.
+- Snapshot reports with category-level removals.
 - Documented integrations for commonly used shop platforms.
 
 Feedback from merchants and developers is welcome; please include a synthetic example of the issue you are trying to solve.
