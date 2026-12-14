@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Add readable Markdown audit and comparison reports.
+- Export findings as CSV with spreadsheet formula safeguards.
+- Keep JSON as a full-fidelity structured representation.
+- Make source releases manual-dispatch only while hosted Actions are unavailable.
+
 ## 0.2.0
 
 - Add local UTF-8 CSV auditing and mixed XML/CSV snapshot comparisons.

@@ -55,6 +55,15 @@ python -m feedguard diff examples/before.xml examples/after.csv --format json
 
 CSV is selected by the .csv file extension. Use comma delimiters, UTF-8 (optional BOM), and field names such as id, title, link, price and availability as headers. Unknown columns are ignored, but duplicate headers and inconsistent row lengths are rejected. Compare an XML export with a CSV export if they use the same product IDs.
 
+### Share audit results
+
+```sh
+python -m feedguard audit catalog.xml --format markdown > audit.md
+python -m feedguard diff approved.xml generated.xml --format csv > findings.csv
+```
+
+Markdown reports include counts and a readable findings table. CSV output includes finding severity, code, product ID and message for spreadsheet review; use JSON for the complete structured diff including field values. Formula-like cells are prefixed with an apostrophe as a spreadsheet safety measure. This changes their display representation; JSON retains the original values.
+
 ### CI integration
 
 Run an audit against a generated artifact before publishing it. Keep a previously approved feed to compare against:
@@ -87,7 +96,7 @@ Licensed under [MIT](LICENSE).
 
 Maintainers can publish source snapshots without building a wheel or installing
 runtime dependencies. The **Publish source releases** GitHub Actions workflow
-runs only on main, when the release manifest changes or via manual dispatch.
+runs only on main via manual dispatch.
 It verifies each listed commit's package version and runs its tests directly
 from source. GitHub then provides source archives for each published tag.
 

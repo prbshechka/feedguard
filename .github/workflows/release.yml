@@ -1,8 +1,5 @@
 name: Publish source releases
 on:
-  push:
-    branches: [main]
-    paths: ['.github/releases.json']
   workflow_dispatch:
 permissions:
   contents: write

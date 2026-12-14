@@ -5,6 +5,7 @@ import json
 import sys
 from .core import FeedError, audit, compare, read_feed
 from . import __version__
+from .report import csv_report, markdown_report
 
 def threshold(raw):
     try:
@@ -28,7 +29,7 @@ def main(argv=None):
     diff.add_argument("--price-threshold", type=threshold, default=Decimal("20"))
     diff.add_argument("--removal-threshold", type=threshold, default=Decimal("10"))
     for command in (check, diff):
-        command.add_argument("--format", choices=["text", "json"], default="text")
+        command.add_argument("--format", choices=["text", "json", "markdown", "csv"], default="text")
         command.add_argument("--fail-on", choices=["error", "warning", "never"], default="error")
     args = parser.parse_args(argv)
     try:
@@ -43,6 +44,10 @@ def main(argv=None):
         return 2
     if args.format == "json":
         print(json.dumps(result, ensure_ascii=False, indent=2))
+    elif args.format == "markdown":
+        print(markdown_report(result), end="")
+    elif args.format == "csv":
+        print(csv_report(result), end="")
     else:
         if args.command == "audit":
             print(f"Products: {result['item_count']}")

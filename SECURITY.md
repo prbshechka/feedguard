@@ -4,4 +4,4 @@ FeedGuard processes local XML and CSV files. Treat all external feeds as untrust
 
 Report suspected vulnerabilities through GitHub private vulnerability reporting if enabled. If unavailable, open a minimal issue requesting a private reporting channel without publishing exploit details, credentials or sensitive data.
 
-The 0.2.x series is the only supported series. Security reports should include affected versions, a minimal synthetic reproduction, impact and suggested mitigation if available.
+The 0.3.x series is the only supported series. Security reports should include affected versions, a minimal synthetic reproduction, impact and suggested mitigation if available.
