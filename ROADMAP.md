@@ -9,7 +9,7 @@ The CLI, rules, data models, reports, and planned self-hosted interface remain o
 - v0.4.0 released; XML/CSV audits, snapshot diffs, price and domain checks, stock transitions, Markdown/CSV/JSON outputs.
 - 35 tests passed locally when preparing v0.4.0. GitHub-hosted Actions runs have failed without accessible job logs; CI status is not yet verified.
 - Synthetic fixtures and contribution/security documentation exist.
-- Real merchant pilots and independent adoption are not yet demonstrated.
+- Real merchant pilots and independent adoption are not yet demonstrated. Production stores are explicitly out of scope until the maintainer authorizes an independent pilot.
 
 ## P0 — reliable project and reproducible releases (14–20 December)
 
@@ -17,6 +17,7 @@ The CLI, rules, data models, reports, and planned self-hosted interface remain o
 - [ ] Restore repeatable testing across supported Python versions and a package install smoke test. Test on representative Windows/macOS/Linux environments as resources permit.
 - [ ] Review feed parsing and reporting against malformed/oversized inputs, URL parsing, CSV formula injection, command output, Unicode and errors. Add regression tests for every confirmed fix.
 - [ ] Document a stable CLI contract: exit codes, fields, thresholds, rule identifiers, supported sources and output schemas.
+- [x] Build an offline wheel and verify installation in a fresh Python virtual environment on Linux (Python 3.12.16).
 - [ ] Publish an installable Python package once package name availability, account ownership and publishing setup are verified. Keep PyPI release publishing separate from core tests; no credentials in the repository.
 - [ ] Add a sample CI integration, tested example reports, and a concise “first audit in 60 seconds” quickstart.
 
@@ -29,9 +30,10 @@ The CLI, rules, data models, reports, and planned self-hosted interface remain o
 - [ ] Extend diff to changes in category, variant groups, identifiers, descriptions and images; keep sampling and change counts transparent.
 - [ ] Add local baseline management: import/approve a known-good snapshot, compare with the next snapshot, preserve history and export a compact incident report. Never automatically approve a failed snapshot.
 - [ ] Add secure large-feed parsing/benchmarks; measure 10k, 100k and 500k synthetic products, publish actual timings and memory, not unverified performance claims.
-- [ ] Pilot with consenting merchant(s), initially in non-blocking mode; use anonymized aggregate statistics and synthetic examples only in public docs. No production change without merchant approval.
+- [x] Establish a deterministic offline sandbox: synthetic XML/CSV catalogs, 15 clean/failure scenarios, local 1,000- and 10,000-product verification runs.
+- [ ] Continue validation in the fictional sandbox; no production connections or merchant data. Recruit consenting independent pilots only after the sandbox is stable and the maintainer approves pilot scope.
 
-**Exit criteria:** at least one real feed is checked repeatedly for 14 days; document meaningful findings or “no regression detected”, false positives and fixes. Target a reproducible benchmark and at least one genuine pilot-driven improvement.
+**Exit criteria:** repeated deterministic sandbox runs over 14 days with documented findings, false positives and fixes; publish a reproducible benchmark. Real adoption remains a separate milestone and is not counted from synthetic activity.
 
 ## P2 — accessible web interface and adoption (11–24 January)
 
