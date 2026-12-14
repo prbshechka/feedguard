@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+<channel><title>Example catalog</title><link>https://shop.example.com</link><description>Synthetic test feed</description>
+<item><g:id>A</g:id><g:title>Glass bottle A</g:title><g:description>Example product</g:description><g:link>https://shop.example.com/products/A</g:link><g:image_link>https://cdn.example.com/A.jpg</g:image_link><g:price>10.00 USD</g:price><g:availability>in_stock</g:availability></item>
+<item><g:id>B</g:id><g:title>Glass bottle B</g:title><g:description>Example product</g:description><g:link>https://shop.example.com/products/B</g:link><g:image_link>https://cdn.example.com/B.jpg</g:image_link><g:price>15.00 USD</g:price><g:availability>in_stock</g:availability></item>
+<item><g:id>C</g:id><g:title>Glass bottle C</g:title><g:description>Example product</g:description><g:link>https://shop.example.com/products/C</g:link><g:image_link>https://cdn.example.com/C.jpg</g:image_link><g:price>30.00 USD</g:price><g:availability>in_stock</g:availability></item></channel></rss>
