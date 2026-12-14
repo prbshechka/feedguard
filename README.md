@@ -1,0 +1,75 @@
+# FeedGuard
+
+**Catch product-feed regressions before they reach your shopping campaigns.**
+
+FeedGuard is a small, offline Python CLI for auditing RSS 2.0 product feeds and comparing two catalog snapshots. It helps shop owners, agencies and developers identify accidental changes when updating an export or migrating a store.
+
+No API key, account, network connection or runtime dependencies. All examples in this repository are synthetic.
+
+## Quick start
+
+Python 3.10+ is required. From a checkout of this repository:
+
+```sh
+python -m feedguard audit examples/before.xml --domain example.com
+python -m feedguard diff examples/before.xml examples/after.xml
+```
+
+The example diff intentionally contains regressions and returns status 1:
+```text
+Products: 3 -> 3
+Added: 1 | Removed: 1 | Changed: 1
+ERROR   MASS_REMOVAL           -: 1 products removed (33.33%)
+WARNING PRICE_JUMP             A: Price changed +70.00%
+WARNING DOMAIN_CHANGED         A: link host changed
+Findings: 3
+```
+
+To install locally from source: `python -m pip install .` (build tooling may need internet access).
+
+## What it checks
+
+| Audit | Snapshot comparison |
+| --- | --- |
+| Required fields and empty feeds | Added and removed product IDs |
+| Duplicate identifiers | Configurable bulk-removal threshold |
+| Invalid/nonpositive prices | Configurable percentage price changes |
+| Sale price inconsistencies | Currency changes |
+| URL format and optional domain allowlist | Landing URL hostname changes |
+| Availability values | Before/after field values in JSON |
+| GTIN check digits and identifier consistency | |
+
+```sh
+python -m feedguard audit catalog.xml --domain shop.example.com --fail-on warning
+python -m feedguard diff old.xml new.xml --price-threshold 15 --removal-threshold 5 --format json
+```
+
+The removal percentage is relative to the older snapshot. Price changes are measured relative to the previous positive price, in the same currency. Removal events at or above the threshold are errors; price and domain changes are warnings. Domain allowlists permit subdomains; image hosts are excluded from that allowlist to accommodate CDNs.
+
+### CI integration
+
+Run an audit against a generated artifact before publishing it. Keep a previously approved feed to compare against:
+
+```sh
+python -m feedguard audit generated.xml --domain shop.example.com --format json --fail-on warning
+python -m feedguard diff approved.xml generated.xml --format json --fail-on warning
+```
+
+Exit codes: **0** success; **1** findings at or above the selected severity; **2** input or usage error. Use `--fail-on never` for non-blocking reports; malformed input still fails.
+
+### Scope and limitations
+
+- Supports local UTF-8 RSS 2.0 XML, including Google product namespace fields and unqualified fields. It rejects DTD/entity declarations and inputs over 50 MiB.
+- It never fetches links, verifies inventory on landing pages, sends catalog data to third parties, or modifies feeds.
+- This is a general data-quality and regression tool, **not an official Google Merchant Center validator**. It does not establish authenticity, platform eligibility, advertising policy compliance, or account approval. Missing identifiers may be legitimate, depending on the product.
+- It is an initial release. Atom, CSV, streaming parsing, policy-specific rule packs and richer reports are not implemented.
+
+## Development
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), [ROADMAP.md](ROADMAP.md), and [SECURITY.md](SECURITY.md).
+
+Licensed under [MIT](LICENSE).
