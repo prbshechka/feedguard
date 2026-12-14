@@ -2,19 +2,31 @@
   {
     "tag": "v0.1.0",
     "target": "af139a238e15b6526516d59deba579c52cc77556",
-    "title": "FeedGuard v0.1.0 \u2014 Initial release",
+    "title": "FeedGuard v0.1.0 — Initial release",
     "notes": "Initial dependency-free XML audit and diff CLI, JSON reports, synthetic fixtures and 17 local tests."
   },
   {
     "tag": "v0.1.1",
     "target": "8a5e241b8c165be1895f62b85c69f2b22d5464d6",
-    "title": "FeedGuard v0.1.1 \u2014 URL validation",
+    "title": "FeedGuard v0.1.1 — URL validation",
     "notes": "Hardened URL validation, IDNA and IP handling, source-only CI, and 19 local tests."
   },
   {
     "tag": "v0.2.0",
     "target": "d6d965f4c3f5d39b93e61578d577eb813bb358e6",
-    "title": "FeedGuard v0.2.0 \u2014 CSV support",
+    "title": "FeedGuard v0.2.0 — CSV support",
     "notes": "CSV auditing, mixed XML/CSV comparisons, additional fixtures, and 25 local tests. Source-only release; no package build required."
+  },
+  {
+    "tag": "v0.3.0",
+    "target": "8fda6dcff74fe039056e7b6a65c0ba183084dec9",
+    "title": "FeedGuard v0.3.0 — Reporting",
+    "notes": "Markdown audit and diff reports, spreadsheet-friendly CSV findings, 30 local tests."
+  },
+  {
+    "tag": "v0.4.0",
+    "target": "227c0d8464ba211eef483d7eb72ee4d30e12a88b",
+    "title": "FeedGuard v0.4.0 — Stock monitoring",
+    "notes": "Availability transitions, configurable stock-loss warnings, and stock recovery summaries. 35 local tests."
   }
 ]
