@@ -41,21 +41,21 @@ def _read_text(path: str | Path) -> str:
         raise FeedError(str(exc)) from exc
 
 
-def _read_csv(path: str | Path) -> list[dict[str, str]]:
-    """Read a comma-delimited UTF-8 CSV with product field names as headers."""
+def _read_delimited(path: str | Path, delimiter: str, format_name: str) -> list[dict[str, str]]:
+    """Read UTF-8 tabular data with product field names as headers."""
     try:
-        reader = csv.reader(io.StringIO(_read_text(path), newline=""), strict=True)
+        reader = csv.reader(io.StringIO(_read_text(path), newline=""), delimiter=delimiter, strict=True)
         headers = [header.strip() for header in next(reader, [])]
         if not headers or "id" not in headers:
-            raise FeedError("CSV requires an id column")
+            raise FeedError(f"{format_name} requires an id column")
         if any(not header for header in headers) or len(set(headers)) != len(headers):
-            raise FeedError("CSV headers must be unique and nonempty")
+            raise FeedError(f"{format_name} headers must be unique and nonempty")
         items = []
         for row in reader:
             if not row:
                 continue
             if len(row) != len(headers):
-                raise FeedError(f"CSV row ending on line {reader.line_num} has wrong field count")
+                raise FeedError(f"{format_name} row ending on line {reader.line_num} has wrong field count")
             values = dict(zip(headers, row))
             items.append({field: values.get(field, "").strip() for field in FIELDS})
         return items
@@ -64,9 +64,12 @@ def _read_csv(path: str | Path) -> list[dict[str, str]]:
 
 
 def read_feed(path: str | Path) -> list[dict[str, str]]:
-    """Read local UTF-8 CSV (.csv) or RSS XML; never fetch remote URLs."""
-    if Path(path).suffix.lower() == ".csv":
-        return _read_csv(path)
+    """Read local UTF-8 CSV, TSV, or RSS XML."""
+    suffix = Path(path).suffix.lower()
+    if suffix == ".csv":
+        return _read_delimited(path, ",", "CSV")
+    if suffix == ".tsv":
+        return _read_delimited(path, "\t", "TSV")
     try:
         xml = _read_text(path)
         if "\x00" in xml or re.search(r"<!\s*(?:DOCTYPE|ENTITY)\b", xml, re.I):

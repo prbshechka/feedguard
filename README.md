@@ -2,7 +2,7 @@
 
 **Catch product-feed regressions before they reach your shopping campaigns.**
 
-FeedGuard is a small, offline Python CLI for auditing RSS 2.0 XML and CSV product feeds and comparing two catalog snapshots. It helps shop owners, agencies and developers identify accidental changes when updating an export or migrating a store.
+FeedGuard is a small, offline Python CLI for auditing RSS 2.0 XML, CSV, and TSV product feeds and comparing two catalog snapshots. It helps shop owners, agencies and developers identify accidental changes when updating an export or migrating a store.
 
 No API key, account, network connection or runtime dependencies. All examples in this repository are synthetic.
 
@@ -46,14 +46,14 @@ python -m feedguard diff old.xml new.xml --price-threshold 15 --removal-threshol
 
 The removal percentage is relative to the older snapshot. Price changes are measured relative to the previous positive price, in the same currency. Removal events at or above the threshold are errors; price and domain changes are warnings. Domain allowlists permit subdomains; image hosts are excluded from that allowlist to accommodate CDNs.
 
-### CSV and mixed-format snapshots
+### CSV, TSV, and mixed-format snapshots
 
 ```sh
 python -m feedguard audit examples/before.csv --domain example.com
-python -m feedguard diff examples/before.xml examples/after.csv --format json
+python -m feedguard diff examples/before.xml examples/after.tsv --format json
 ```
 
-CSV is selected by the .csv file extension. Use comma delimiters, UTF-8 (optional BOM), and field names such as id, title, link, price and availability as headers. Unknown columns are ignored, but duplicate headers and inconsistent row lengths are rejected. Compare an XML export with a CSV export if they use the same product IDs.
+Use commas for `.csv` and tabs for `.tsv`. Both formats use UTF-8 (optional BOM) and product field names such as `id`, `title`, `link`, `price`, and `availability` as headers. Unknown columns are ignored. Duplicate or empty headers and inconsistent row lengths are rejected. You can compare XML, CSV, and TSV snapshots when they use the same product IDs.
 
 ### Availability monitoring
 
@@ -90,7 +90,7 @@ Exit codes: **0** success; **1** findings at or above the selected severity; **2
 
 ### Scope and limitations
 
-- Supports local UTF-8 comma-delimited CSV (.csv) with an id column and product field headers, and RSS 2.0 XML, including Google product namespace fields and unqualified fields. It rejects DTD/entity declarations and inputs over 50 MiB.
+- Supports local UTF-8 CSV (.csv) and TSV (.tsv) with an id column and product field headers, and RSS 2.0 XML, including Google product namespace fields and unqualified fields. It rejects DTD/entity declarations and inputs over 50 MiB.
 - It never fetches links, verifies inventory on landing pages, sends catalog data to third parties, or modifies feeds.
 - This is a general data-quality and regression tool, **not an official Google Merchant Center validator**. It does not establish authenticity, platform eligibility, advertising policy compliance, or account approval. Missing identifiers may be legitimate, depending on the product.
 - It is an initial release. Atom, streaming parsing, policy-specific rule packs and richer reports are not implemented.
